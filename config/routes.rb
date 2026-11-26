@@ -21,5 +21,5 @@ Rails.application.routes.draw do
   
   resources :payments, only: [:new]
 
-  resources :users,  only: [:show]
+  resources :users,  only: [:show, :create]
 end
