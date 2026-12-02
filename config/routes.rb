@@ -10,12 +10,15 @@ Rails.application.routes.draw do
 
   resources :products, only: [:index, :show, :new]
 
-  resources :orders, only: [:show, :create, :validate, :update] do
+  resources :orders, only: [:show, :create, :validate] do
     member do
       post :pay
       get :pay
       post :apply_discount
       get :payment_result
+      patch :update_session
+      post :update_session
+
     end
   end
   

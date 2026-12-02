@@ -1,7 +1,11 @@
 <div class="product_card">
     <p> <%= @product.name %></p>
-    <p>Product left in stock: <%= @product.stock %></p>
-    <p>Price:<%=humanized_money(@product.price)%>€</p>
+    <p>Description:<%= @product.description %></p>
+    <p>Price: <%=humanized_money(@product.price)%>€</p>
+    <p> <%= @product.stock %> pieces left in stock</p>
+
+
+
 
   <%# <% ER %>
   <%# <%=  ==PE %>
