@@ -12,8 +12,10 @@ Rails.application.routes.draw do
 
   resources :orders, only: [:show, :create, :validate] do
     member do
-      post :pay
-      get :pay
+      post :pay_dropin
+      get :pay_dropin
+      post :pay_components
+      get :pay_components
       post :apply_discount
       get :payment_result
       patch :update_session

@@ -13,8 +13,8 @@ class OrdersController < ApplicationController
 
   end
   
-  def pay
-    @currency = "EUR"
+  def pay_dropin
+    @currency = ENV.fetch('ADYEN_CURRENCY')
     @order = current_user.orders.find_by(id: params[:id])
     @order_price = @order.amount_cents.to_i if @order.present?
     @adyen_session = create_adyen_session(@order)
@@ -22,6 +22,17 @@ class OrdersController < ApplicationController
     @adyen_session_data = @sessionData
     $client_key = ENV.fetch('ADYEN_CLIENT_KEY')
   end
+
+  def pay_components
+    @currency = ENV.fetch('ADYEN_CURRENCY')
+    @order = current_user.orders.find_by(id: params[:id])
+    @order_price = @order.amount_cents.to_i if @order.present?
+    @adyen_session = create_adyen_session(@order)
+    @adyen_session_id = @sessionId
+    @adyen_session_data = @sessionData
+    $client_key = ENV.fetch('ADYEN_CLIENT_KEY')
+  end
+
 
   def show
     @order = current_user.orders.find_by(id: params[:id])
@@ -33,8 +44,13 @@ class OrdersController < ApplicationController
     discountValue = Discount.find_by(code: discount_code)&.amount_cents
     Rails.logger.debug { "Discount amount applied is: #{discountValue} | to order: #{@order.id}" }
     if discount_code.present? && discountValue.present? 
+      if @order.amount_cents - discountValue >= 1
       @order.update(amount_cents: @order.amount_cents - discountValue)
       redirect_to order_path(@order), notice: "Discount code applied successfully."
+      else 
+        redirect_to order_path(@order), alert: "Discount code cannot be applied as it exceeds the order amount."
+      end
+      
       #once the discount is applied, the session needs to be updated with the new order price. 
     else
       Rails.logger.debug { "Invalid discount code: #{discount_code} or discount value not found." }
@@ -77,7 +93,7 @@ class OrdersController < ApplicationController
 
     request_body = {
       "sessionData" => @updateSessionData,
-      "amount" => { currency: "EUR", value: @order.amount_cents.to_i},
+      "amount" => { currency: ENV.fetch('ADYEN_CURRENCY'), value: @order.amount_cents.to_i},
       "payable" => true # Set to true since the order amount has been updated
     }
     updateSession_result = adyen.checkout.payments_api.update_session(request_body, @updateSessionId, headers: { 'Idempotency-Key' => SecureRandom.uuid })
@@ -111,7 +127,7 @@ class OrdersController < ApplicationController
         "recurringProcessingModel" => "CardOnFile",
         "shopperInteraction" => "Ecommerce",
         "storePaymentMethodMode" => "askForConsent",
-        # "payable" => true, #needs to be switch to true once the order amount has been updated (discount, qty, ...).
+        "payable" => false, #needs to be switch to true once the order amount has been updated (discount, qty, ...).
         "additionalData" => {"allowPartialAuth" => true}
     }
     result = adyen.checkout.payments_api.sessions(request_body, headers: { 'Idempotency-Key' => SecureRandom.uuid })

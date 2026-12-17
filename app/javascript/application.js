@@ -11,6 +11,18 @@ document.addEventListener("turbo:load", async() => {
     }
 });
 
+document.addEventListener("turbo:load", async() => {
+    if(!document.querySelector("#card-container")) return;
+
+    try{
+        const {initCardCheckout} = await import("./checkout_card");
+        await initCardCheckout();
+    } catch (error) {
+        console.error("Error loading checkout_card module: Check in application.js file", error);
+    }
+});
+
+
 document.addEventListener("turbo:load", () => {
     document.querySelectorAll(".flash-message").forEach(
         (message) => {

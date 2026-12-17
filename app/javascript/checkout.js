@@ -1,26 +1,26 @@
-import { AdyenCheckout, Dropin } from '@adyen/adyen-web/auto';
+import { AdyenCheckout, Dropin} from '@adyen/adyen-web/auto';
 import '@adyen/adyen-web/styles/adyen.css';
 
 export async function initCheckout() {
-  const container = document.querySelector("#dropin-container");
-  if (!container) return;
+  const dropin_container = document.querySelector("#dropin-container");
+  if (!dropin_container) return;
   const Configuration = {
     session: {
-      id: container.dataset.sessionId,      
-      sessionData: container.dataset.sessionData
+      id: dropin_container.dataset.sessionId,      
+      sessionData: dropin_container.dataset.sessionData
     },
     environment: 'test',
     amount: {
-        value: Number(container.dataset.amount), // The amount value is in minor units. For example, for EUR 10.00, this value should be 1000.
+        value: Number(dropin_container.dataset.amount), // The amount value is in minor units. For example, for EUR 10.00, this value should be 1000.
         currency: 'EUR'
     },
     openFirstPaymentMethod: false,
     locale: 'en-US',
     countryCode: 'NL',
     showPayButton: true,
-    clientKey: container.dataset.clientKey, // Public key used for client-side authentication: https://docs.adyen.com/development-resources/client-side-authentication
+    clientKey: dropin_container.dataset.clientKey, // Public key used for client-side authentication: https://docs.adyen.com/development-resources/client-side-authentication
     onPaymentCompleted: (result, component) => {
-      const orderId = container.dataset.orderId;
+      const orderId = dropin_container.dataset.orderId;
       window.location.href =`/orders/${orderId}/payment_result?sessionResult=${encodeURIComponent(result.sessionResult)}`;
       console.info("Payment completed:", result, component);
     },
@@ -38,6 +38,7 @@ export async function initCheckout() {
         actions.resolve(data);
         console.info("[Adyen] beforeSubmit released");
     }
+    
   };
 
   const dropinConfiguration = {

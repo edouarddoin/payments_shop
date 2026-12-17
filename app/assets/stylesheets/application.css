@@ -59,6 +59,15 @@
   /* flex: 1; */
 }
 
+#card-container {
+  justify-content: center;
+  align-content: center;
+  width: 60%;
+  margin: 30px
+  /* margin-inline: auto; */
+  /* flex: 1; */
+}
+
 .cart_summary {
   border: 4px solid #1a6731;
   max-width: 300px;
